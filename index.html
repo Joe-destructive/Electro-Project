@@ -107,15 +107,17 @@ body.mob{--vh:1cqh;font-size:16px;background:#05070f}
 <section class="s"><div class="in"><h2>Check yourself</h2><div class="card" id="qz"></div></div></section>
 
 <div id="hud" aria-live="polite"><span id="hs"></span><div class="meter"><div id="hb"></div></div></div>
-<div id="nav"><button onclick="go(i-1)" aria-label="Previous">‹</button><span id="dots" style="display:flex;gap:6px;align-items:center"></span><button onclick="go(i+1)" aria-label="Next">›</button></div>
+<div id="nav"><button onclick="step(-1)" aria-label="Previous">‹</button><span id="dots" style="display:flex;gap:6px;align-items:center"></span><button onclick="step(1)" aria-label="Next">›</button></div>
 </div>
 <script>
 const $=s=>document.getElementById(s),S=[...document.querySelectorAll('.s')],RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let i=0;const Q0={a:20,k:.01,v:1,y:.93},P=Array.from({length:15},()=>({...Q0}));P[0]={a:70,k:.012,v:2,y:.7};P[3]={a:40,k:.03,v:3,y:.12};
 $('dots').innerHTML=S.map((_,j)=>`<button class="d" aria-label="Slide ${j+1}" onclick="go(${j})"></button>`).join('');
 function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.style.transform=`translateX(${(j-i)*100}%)`;s.style.opacity=j==i?1:0;s.inert=j!=i});[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j==i))}
-addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(i+1);if(e.key=='ArrowLeft')go(i-1)});
-let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>70&&!/INPUT/.test(e.target.tagName))go(i+(d<0?1:-1))});
+/* next/previous walk through a section's tabs (sub-sections) before moving to the next section */
+function step(d){const c=S[i];if(c._sub){const t=c._sub.g()+d;if(t>=0&&t<c._sub.n){c._sub.s(t);return}}const n=i+d;if(n<0||n>=S.length)return;go(n);const x=S[n]._sub;if(x)x.s(d>0?0:x.n-1)}
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>70&&!/INPUT/.test(e.target.tagName))step(d<0?1:-1)});
 /* morphing background wave: E field (teal) and B field (red) */
 const bg=$('bg'),bx=bg.getContext('2d');let c={...P[0]};const rs=()=>{bg.width=bg.clientWidth||innerWidth;bg.height=bg.clientHeight||innerHeight};rs();addEventListener('resize',rs);if(window.ResizeObserver)new ResizeObserver(rs).observe($('app'));
 /* spectrum */
@@ -297,7 +299,7 @@ const up=()=>{box.querySelectorAll('input').forEach(e=>{v[e.dataset.k]=+e.value;
 setInterval(()=>{if(CUR&&S[i]===CUR.s&&!RM){PH+=.12;CUR.up()}},60);
 document.querySelectorAll('[data-n]').forEach(s=>{const n=N[s.dataset.n];let a=0;const r=()=>{const t=n.tabs[a],sm=XS[t[0]],ks=[].concat(t[2]||[]),CAP={ph1:'Added illustration. Beyond the lecture: items 8–10 are not in the slides, and IR heats only the top 1–10 mm even though the arrows look deep.',ph2:'Added flowchart: how heat leads to the effects listed in the lecture.',ph3:'Added illustration of the set-up. The lecture range is 40–90 cm.',ph4:'Added illustration of the lecture’s disadvantage 3. A few labels in the drawing have typos.'},fg=ks.map(k=>`<img src="${IM[k]}" alt="${t[0]} figure" style="max-height:calc(${sm?14:ks.length>1?25:44}*var(--vh))"><p class="m fig">${/^p\d/.test(k)?'Figure from the lecture (Dr. Fatma Alfeky, Benha University).':CAP[k]||'Illustrative photo. Tap to enlarge.'}</p>`).join('');
 s.querySelector('.in').innerHTML=`<h2>${n.t}</h2><div class="${sm||fg?'two':''}"><div class="card"><div class="tabs">${n.tabs.map((x,j)=>`<button class="${j==a?'on':''}" data-j="${j}">${x[0]}</button>`).join('')}</div><div class="nt">${t[1]}</div></div>${sm?`<div class="card"><svg class="xs" viewBox="0 0 400 220"></svg><div class="xc"></div><div class="xr nt"></div>${fg}</div>`:fg?`<div class="card" style="overflow:auto;max-height:calc(78*var(--vh))">${fg}</div>`:''}</div>`;
-s.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{a=+b.dataset.j;r()});if(sm)initSim(s,sm);else if(CUR&&CUR.s===s)CUR=null};r()});
+s.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{a=+b.dataset.j;r()});if(sm)initSim(s,sm);else if(CUR&&CUR.s===s)CUR=null};s._sub={g:()=>a,s:j=>{a=j;r()},n:n.tabs.length};r()});
 
 const zm=document.createElement('div');zm.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(17,22,41,.94);display:none;align-items:center;justify-content:center;cursor:zoom-out';zm.innerHTML='<img style="max-width:96%;max-height:94%">';$('app').appendChild(zm);zm.onclick=()=>zm.style.display='none';
 document.addEventListener('click',e=>{const m=e.target;if(m.tagName=='IMG'&&m.closest('.card')&&!m.classList.contains('logo')){zm.firstChild.src=m.src;zm.style.display='flex'}});
