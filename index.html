@@ -116,7 +116,7 @@ $('dots').innerHTML=S.map((_,j)=>`<button class="d" aria-label="Slide ${j+1}" on
 function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>{s.style.transform=`translateX(${(j-i)*100}%)`;s.style.opacity=j==i?1:0;s.inert=j!=i});[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j==i))}
 /* next/previous walk through a section's tabs (sub-sections) before moving to the next section */
 function step(d){const c=S[i];if(c._sub){const t=c._sub.g()+d;if(t>=0&&t<c._sub.n){c._sub.s(t);return}}const n=i+d;if(n<0||n>=S.length)return;go(n);const x=S[n]._sub;if(x)x.s(d>0?0:x.n-1)}
-addEventListener('keydown',e=>{if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
+addEventListener('keydown',e=>{const t=e.target;if(t&&(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName)||t.isContentEditable))return;if(e.key=='ArrowRight')step(1);if(e.key=='ArrowLeft')step(-1)});
 let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>70&&!/INPUT/.test(e.target.tagName))step(d<0?1:-1)});
 /* morphing background wave: E field (teal) and B field (red) */
 const bg=$('bg'),bx=bg.getContext('2d');let c={...P[0]};const rs=()=>{bg.width=bg.clientWidth||innerWidth;bg.height=bg.clientHeight||innerHeight};rs();addEventListener('resize',rs);if(window.ResizeObserver)new ResizeObserver(rs).observe($('app'));
